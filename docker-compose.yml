@@ -1,0 +1,15 @@
+services:
+  so-scraper:
+    build: .
+    container_name: so-devops-scraper
+    volumes:
+      - ./so_config.yaml:/app/so_config.yaml:ro
+      - ./so_raw:/app/so_raw
+      - ./so_staging:/app/so_staging
+      - ./so_processed:/app/so_processed
+      - ./logs:/app/logs
+    env_file:
+      - .env
+    # Override to run specific tags or phases:
+    # command: ["python", "so_run_all.py", "--tag", "kubernetes"]
+    # command: ["python", "so_run_all.py", "--phases", "3", "4"]

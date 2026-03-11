@@ -1,0 +1,116 @@
+# ══════════════════════════════════════════════════════
+# so_config.yaml — Stack Overflow scraper configuration
+# ══════════════════════════════════════════════════════
+
+# ── API ────────────────────────────────────────────────
+api:
+  base_url: "https://api.stackexchange.com/2.3"
+  site: "stackoverflow"
+
+  # Get a free key at https://stackapps.com/apps/oauth/register
+  # Without key: 300 requests/day  |  With key: 10,000 requests/day
+  # Leave empty string "" to run without key (slow but works for testing)
+  key: ""
+
+  request_delay: 1.0      # seconds between calls (API is strict — don't lower this)
+  backoff_on_quota: 60    # seconds to sleep when quota_remaining < 10
+  retries: 3
+
+
+# ── Tags to scrape ─────────────────────────────────────
+# Each tag is scraped independently. Add/remove freely.
+tags:
+  - name: kubernetes
+    category: kubernetes
+  - name: docker
+    category: infrastructure
+  - name: postgresql
+    category: database
+  - name: redis
+    category: database
+  - name: nginx
+    category: infrastructure
+  - name: prometheus
+    category: infrastructure
+  - name: github-actions
+    category: cicd
+  - name: helm
+    category: kubernetes
+  - name: terraform
+    category: infrastructure
+  - name: elasticsearch
+    category: database
+  - name: rabbitmq
+    category: infrastructure
+  - name: celery
+    category: application
+  - name: fastapi
+    category: application
+  - name: django
+    category: application
+
+
+# ── Discovery filters (Phase 1) ────────────────────────
+discovery:
+  # Only keep questions with accepted answer
+  require_accepted_answer: true
+
+  # Minimum question score — higher = more confident the problem is real
+  min_question_score: 5
+
+  # Only questions created after this date (unix timestamp: 2019-01-01)
+  from_date: 1546300800
+
+  # Max questions to fetch per tag (set null for no limit)
+  # With 10k key: ~1000 pages × 100 = 100k per tag
+  # Start with a smaller number to test: 5000
+  max_per_tag: 50000
+
+  # SO API page size (max 100)
+  page_size: 100
+
+
+# ── Quality filters (Phase 2 classify) ─────────────────
+classification:
+  # Accepted answer minimum score — negative answer = probably wrong
+  min_answer_score: 1
+
+  # Question must have a body (not just title)
+  min_question_body_length: 100
+
+  # Accepted answer body minimum length
+  min_answer_body_length: 100
+
+  # LLM batch size for classify step
+  batch_size: 20
+
+  # LLM confidence threshold to keep
+  llm_min_confidence: 0.70
+
+
+# ── LLM ────────────────────────────────────────────────
+# Uses same providers as GitHub scraper: ollama / openai / anthropic
+llm:
+  provider: "ollama"
+
+  ollama_base_url: "http://localhost:11434"
+  ollama_classification_model: "llama3.1:8b"
+  ollama_extraction_model: "llama3.1:8b"
+
+  openai_classification_model: "gpt-4o-mini"
+  openai_extraction_model: "gpt-4o"
+
+  anthropic_classification_model: "claude-haiku-4-5-20251001"
+  anthropic_extraction_model: "claude-sonnet-4-6"
+
+  min_extraction_confidence: 7   # out of 10
+  max_question_chars: 4000
+  max_answer_chars: 4000
+
+
+# ── Output ─────────────────────────────────────────────
+output:
+  raw_dir: "so_raw"
+  staging_dir: "so_staging"
+  processed_dir: "so_processed"
+  progress_file: "so_progress.json"

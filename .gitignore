@@ -1,0 +1,30 @@
+# Output directories
+so_raw/
+so_staging/
+so_processed/
+logs/
+
+# Progress
+so_progress.json
+
+# Environment
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
